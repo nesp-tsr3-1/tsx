@@ -103,6 +103,24 @@
       </div>
     </div>
     <div
+      v-if="enableSourceFilter"
+      class="field"
+      data-test="source-filter"
+    >
+      <label class="label">Dataset</label>
+      <div class="control">
+        <Multiselect
+          v-model="criteria.source"
+          :options="options.sources"
+          :searchable="true"
+          no-options-text="No datasets found"
+          placeholder="All datasets"
+          label="label"
+          value-prop="id"
+        />
+      </div>
+    </div>
+    <div
       v-if="enableTaxonomicGroupFilter"
       class="field"
     >
@@ -733,6 +751,7 @@ export default {
       default: null
     },
     enableProgramFilter: Boolean,
+    enableSourceFilter: Boolean,
     enableStateFilter: Boolean,
     enableManagementFilter: Boolean,
     enableTaxonomicGroupFilter: Boolean,
@@ -778,6 +797,7 @@ export default {
           { name: '2020 Bird Action Plan', id: 'bird_action_plan' }
         ],
         monitoringPrograms: [],
+        sources: [],
         taxonomicGroup: [],
         species: [],
         regions: []
@@ -786,6 +806,7 @@ export default {
       criteria: {
         state: null,
         monitoringPrograms: [],
+        source: null,
         species: [],
         sites: [],
         regions: [],
@@ -943,6 +964,14 @@ export default {
             // select all programs by default
             this.criteria.monitoringPrograms = programs.filter(p => p.id != 'none')
           }
+        })
+      )
+    }
+
+    if(this.enableSourceFilter) {
+      initialisationPromises.push(
+        api.dataSources().then((sources) => {
+          this.options.sources = sources.map(source => ({ ...source, label: source.description + " (" + source.id + ")" }))
         })
       )
     }
@@ -1171,6 +1200,10 @@ export default {
 
       if(this.enableProgramFilter && this.criteria.monitoringPrograms.length > 0) {
         params.monitoring_programs = this.criteria.monitoringPrograms
+      }
+
+      if(this.enableSourceFilter && this.criteria.source) {
+        params.source_id = this.criteria.source
       }
 
       if(this.enableRegionFilter && this.criteria.regions.length > 0) {
